@@ -23,29 +23,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Download all collected images
   downloadBtn.addEventListener("click", async () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { action: "getCollectedImages" },
-        (response) => {
-          if (response && response.urls && response.urls.length > 0) {
-            chrome.runtime.sendMessage({
-              action: "downloadAllImages",
-              urls: response.urls,
-            });
-            // Clear after download
-            chrome.tabs.sendMessage(tabs[0].id, {
-              action: "clearCollectedImages",
-            });
-            updateImageCount();
-          }
-        }
-      );
+    // Read directly from storage
+    chrome.storage.local.get(["selectedImageUrls"], (result) => {
+      const urls = result.selectedImageUrls || [];
+      if (urls.length > 0) {
+        chrome.runtime.sendMessage({
+          action: "downloadAllImages",
+          urls: urls,
+        });
+        // Clear after download
+        chrome.storage.local.set({ selectedImageUrls: [] });
+        // Also tell content script to clear
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          chrome.tabs.sendMessage(tabs[0].id, {
+            action: "clearCollectedImages",
+          });
+        });
+        updateImageCount();
+      }
     });
   });
 
   // Clear collected images
   clearBtn.addEventListener("click", () => {
+    chrome.storage.local.set({ selectedImageUrls: [] });
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       chrome.tabs.sendMessage(
         tabs[0].id,
@@ -66,17 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function updateImageCount() {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { action: "getCollectedImages" },
-        (response) => {
-          const count = response ? response.count : 0;
-          imageCount.textContent = count;
-          downloadBtn.disabled = count === 0;
-          clearBtn.disabled = count === 0;
-        }
-      );
+    // Read directly from storage instead of asking content script
+    chrome.storage.local.get(["selectedImageUrls"], (result) => {
+      const urls = result.selectedImageUrls || [];
+      const count = urls.length;
+      imageCount.textContent = count;
+      downloadBtn.disabled = count === 0;
+      clearBtn.disabled = count === 0;
     });
   }
 
