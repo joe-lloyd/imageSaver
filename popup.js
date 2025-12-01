@@ -3,6 +3,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const imageCount = document.getElementById("imageCount");
   const downloadBtn = document.getElementById("downloadBtn");
   const clearBtn = document.getElementById("clearBtn");
+  const shortcutsToggle = document.getElementById("shortcutsToggle");
+  const shortcutsContent = document.getElementById("shortcutsContent");
+  const shortcutsArrow = document.getElementById("shortcutsArrow");
 
   // Load saved state
   chrome.storage.local.get(["fastSaveEnabled"], (result) => {
@@ -52,6 +55,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       );
     });
+  });
+
+  // Toggle shortcuts section
+  shortcutsToggle.addEventListener("click", () => {
+    shortcutsContent.classList.toggle("open");
+    shortcutsArrow.textContent = shortcutsContent.classList.contains("open")
+      ? "▲"
+      : "▼";
   });
 
   function updateImageCount() {

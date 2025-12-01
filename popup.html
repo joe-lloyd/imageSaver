@@ -109,6 +109,43 @@
         display: flex;
         gap: 8px;
       }
+      .shortcuts {
+        border-top: 1px solid #e0e0e0;
+        padding-top: 12px;
+      }
+      .shortcuts-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+      }
+      .shortcuts-header h3 {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+      }
+      .shortcuts-content {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #666;
+        display: none;
+      }
+      .shortcuts-content.open {
+        display: block;
+      }
+      .shortcut-row {
+        display: flex;
+        justify-content: space-between;
+        margin: 4px 0;
+      }
+      kbd {
+        background: #f5f5f5;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 11px;
+      }
     </style>
   </head>
   <body>
@@ -131,6 +168,39 @@
           Download All
         </button>
         <button class="btn btn-secondary" id="clearBtn" disabled>Clear</button>
+      </div>
+
+      <div class="shortcuts">
+        <div class="shortcuts-header" id="shortcutsToggle">
+          <h3>⌨️ Keyboard Shortcuts</h3>
+          <span id="shortcutsArrow">▼</span>
+        </div>
+        <div class="shortcuts-content" id="shortcutsContent">
+          <div class="shortcut-row">
+            <kbd>E</kbd>
+            <span>Toggle on/off</span>
+          </div>
+          <div class="shortcut-row">
+            <kbd>D</kbd>
+            <span>Download all</span>
+          </div>
+          <div class="shortcut-row">
+            <kbd>C</kbd>
+            <span>Clear selection</span>
+          </div>
+          <div class="shortcut-row">
+            <kbd>N</kbd>
+            <span>Next page</span>
+          </div>
+          <div class="shortcut-row">
+            <kbd>P</kbd>
+            <span>Previous page</span>
+          </div>
+          <div class="shortcut-row">
+            <kbd>H / ?</kbd>
+            <span>Show help</span>
+          </div>
+        </div>
       </div>
     </div>
     <script src="popup.js"></script>
