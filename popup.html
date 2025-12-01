@@ -4,15 +4,24 @@
     <title>Fast Image Saver</title>
     <style>
       body {
-        width: 200px;
-        padding: 10px;
-        font-family: sans-serif;
+        width: 250px;
+        padding: 15px;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       }
       .container {
         display: flex;
         flex-direction: column;
+        gap: 15px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 10px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #333;
       }
       .switch {
         position: relative;
@@ -33,7 +42,6 @@
         right: 0;
         bottom: 0;
         background-color: #ccc;
-        -webkit-transition: 0.4s;
         transition: 0.4s;
         border-radius: 34px;
       }
@@ -45,35 +53,85 @@
         left: 4px;
         bottom: 4px;
         background-color: white;
-        -webkit-transition: 0.4s;
         transition: 0.4s;
         border-radius: 50%;
       }
       input:checked + .slider {
         background-color: #2196f3;
       }
-      input:focus + .slider {
-        box-shadow: 0 0 1px #2196f3;
-      }
       input:checked + .slider:before {
-        -webkit-transform: translateX(26px);
-        -ms-transform: translateX(26px);
         transform: translateX(26px);
       }
-      h2 {
-        margin: 0;
-        font-size: 16px;
+      .stats {
+        background: #f5f5f5;
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .count {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2196f3;
+      }
+      .label {
+        font-size: 12px;
+        color: #666;
+        margin-top: 4px;
+      }
+      .btn {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background: #2196f3;
+        color: white;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: #1976d2;
+      }
+      .btn-secondary {
+        background: #f44336;
+        color: white;
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: #d32f2f;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <h2>Fast Save</h2>
-      <label class="switch">
-        <input type="checkbox" id="toggleSave" />
-        <span class="slider"></span>
-      </label>
-      <div id="status">Disabled</div>
+      <div class="header">
+        <h2>Fast Save</h2>
+        <label class="switch">
+          <input type="checkbox" id="toggleSave" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="stats">
+        <div class="count" id="imageCount">0</div>
+        <div class="label">Images Selected</div>
+      </div>
+
+      <div class="buttons">
+        <button class="btn btn-primary" id="downloadBtn" disabled>
+          Download All
+        </button>
+        <button class="btn btn-secondary" id="clearBtn" disabled>Clear</button>
+      </div>
     </div>
     <script src="popup.js"></script>
   </body>

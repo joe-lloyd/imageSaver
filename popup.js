@@ -1,23 +1,74 @@
 document.addEventListener("DOMContentLoaded", () => {
   const toggle = document.getElementById("toggleSave");
-  const status = document.getElementById("status");
+  const imageCount = document.getElementById("imageCount");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const clearBtn = document.getElementById("clearBtn");
 
   // Load saved state
   chrome.storage.local.get(["fastSaveEnabled"], (result) => {
     toggle.checked = result.fastSaveEnabled || false;
-    updateStatus(toggle.checked);
   });
+
+  // Update count on popup open
+  updateImageCount();
 
   // Save state on change
   toggle.addEventListener("change", () => {
     const enabled = toggle.checked;
-    chrome.storage.local.set({ fastSaveEnabled: enabled }, () => {
-      updateStatus(enabled);
+    chrome.storage.local.set({ fastSaveEnabled: enabled });
+  });
+
+  // Download all collected images
+  downloadBtn.addEventListener("click", async () => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        { action: "getCollectedImages" },
+        (response) => {
+          if (response && response.urls && response.urls.length > 0) {
+            chrome.runtime.sendMessage({
+              action: "downloadAllImages",
+              urls: response.urls,
+            });
+            // Clear after download
+            chrome.tabs.sendMessage(tabs[0].id, {
+              action: "clearCollectedImages",
+            });
+            updateImageCount();
+          }
+        }
+      );
     });
   });
 
-  function updateStatus(enabled) {
-    status.textContent = enabled ? "Enabled" : "Disabled";
-    status.style.color = enabled ? "green" : "red";
+  // Clear collected images
+  clearBtn.addEventListener("click", () => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        { action: "clearCollectedImages" },
+        () => {
+          updateImageCount();
+        }
+      );
+    });
+  });
+
+  function updateImageCount() {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        { action: "getCollectedImages" },
+        (response) => {
+          const count = response ? response.count : 0;
+          imageCount.textContent = count;
+          downloadBtn.disabled = count === 0;
+          clearBtn.disabled = count === 0;
+        }
+      );
+    });
   }
+
+  // Update count periodically
+  setInterval(updateImageCount, 1000);
 });
