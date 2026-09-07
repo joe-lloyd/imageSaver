@@ -3,7 +3,7 @@
   "name": "Fast Image Saver",
   "version": "1.0",
   "description": "Quickly save full-size images from grid view.",
-  "permissions": ["downloads", "storage"],
+  "permissions": ["downloads", "storage", "webRequest"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
